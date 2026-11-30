@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Palm Reading — AstraVeda</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'alabaster-cream': '#FAF8F5',
+        'pure-white': '#FFFFFF',
+        'warm-gray-border': '#EAE6DF',
+        'electric-indigo': '#5B46E8',
+        'terracotta-coral': '#D97757',
+        'deep-charcoal': '#18181B',
+        'primary': '#5B46E8',
+        'on-primary': '#FFFFFF',
+        'primary-tint': '#F3EEFF',
+        'primary-container': '#E4DFFF',
+        'on-primary-container': '#160066',
+        'secondary': '#D97757',
+        'on-secondary': '#18181B',
+        'secondary-tint': '#FFEDE8',
+        'secondary-text': '#99462A',
+        'surface': '#FAF8F5',
+        'on-surface': '#18181B',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#18181B',
+        'surface-muted': '#F3F0EC',
+        'on-surface-muted': '#5F5E61',
+        'outline': '#EAE6DF',
+        'outline-strong': '#D4CFC7',
+        'camera-bg': '#0B0C10',
+        'camera-surface': '#16181D',
+        'camera-glass': '#1C1E24',
+        'camera-border': '#2E323B',
+        'camera-text': '#FAFAFA',
+        'camera-muted': '#A1A1AA',
+        'emerald-aligned': '#10B981',
+        'obsidian-charcoal': '#111210',
+        'dark-slate': '#1B1D1A',
+        'dark-slate-border': '#2A2D28',
+        'mint-sage': '#64B692',
+        'warm-copper': '#E58E58',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&amp;family=Raleway:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-obsidian-charcoal text-camera-text antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-obsidian-charcoal pb-28 flex flex-col gap-5 relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Bar: Back Arrow, Title, Pill Switcher -->
+    <header class="sticky top-0 z-20 bg-obsidian-charcoal/90 backdrop-blur-md px-page-margin pt-10 pb-3 flex items-center justify-between gap-2 border-b border-dark-slate-border/60">
+      <a href="../hand-scan/HandScan.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to hand scanner" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-dark-slate border border-dark-slate-border text-camera-text transition-colors duration-state-change hover:bg-camera-glass shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      </a>
+
+      <h1 class="font-title text-title-lg text-camera-text" data-design-text-token="title-lg">Your Palm Reading</h1>
+
+      <button id="hand-switcher-pill" type="button" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-1 rounded-full bg-dark-slate border border-dark-slate-border px-3 py-1.5 font-label text-label-md text-camera-text transition-colors duration-state-change hover:border-mint-sage/50 shrink-0">
+        <span id="hand-switcher-text" data-design-text-token="label-md">Left Hand ▾</span>
+      </button>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-5">
+
+      <!-- Top Card: Scanned Palm Thumbnail with Highlighted Interactive Line Overlays & Filter Pills -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-dark-slate border border-dark-slate-border p-4 shadow-lg flex flex-col gap-4">
+        <div class="flex items-center gap-4">
+          <!-- Palm Thumbnail with Interactive SVG Overlays -->
+          <div class="relative w-28 h-36 shrink-0 rounded-lg overflow-hidden border border-dark-slate-border bg-obsidian-charcoal">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCfg6r3zgLUFPxz3rWpX_w4eHpEe6-gmsswL7atGuEChuXjgDYLNnycl-lGyCGdqjhWlivrU7xPBTt9COgNNizN24uZRyALL7Igun1IzzYDsHUgt0aKw5B3Vkczblv6lvS2i6R67IDWyYEV4uCljUamkAPPVx-UNaWxR6UhWvTT6tAmZF57fQBpJkHFPQCmbtB9Ei14kybOJEjCzmx_Z7XaZ1r0EizTINTWohqMp_AI7s6kF7afpPc8" alt="Scanned palm thumbnail" class="w-full h-full object-cover opacity-85">
+            <svg viewBox="0 0 120 150" class="absolute inset-0 w-full h-full" fill="none" aria-label="Highlighted palm line overlays">
+              <path id="overlay-heart" d="M34 74 C49 70 68 71 86 62" stroke="#64B692" stroke-width="2.5" stroke-linecap="round" class="transition-opacity duration-state-change"></path>
+              <path id="overlay-head" d="M35 85 C51 86 69 91 85 98" stroke="#E58E58" stroke-width="2.5" stroke-linecap="round" class="transition-opacity duration-state-change"></path>
+              <path id="overlay-life" d="M37 87 C49 97 54 111 51 127" stroke="#64B692" stroke-width="2.5" stroke-linecap="round" class="transition-opacity duration-state-change"></path>
+              <path id="overlay-fate" d="M62 125 C62 107 61 91 63 69" stroke="#E58E58" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round" class="transition-opacity duration-state-change"></path>
+            </svg>
+          </div>
+
+          <!-- Summary Snapshot -->
+          <div class="flex flex-col gap-2">
+            <span class="inline-flex items-center gap-1.5 self-start rounded-full bg-mint-sage/15 border border-mint-sage/30 px-2.5 py-0.5 font-label text-label-sm text-mint-sage" data-design-text-token="label-sm">
+              Synced with Vedic Hast Rekha
+            </span>
+            <h2 class="font-title text-title-lg text-camera-text text-balance" data-design-text-token="title-lg">Balanced Earth &amp; Air</h2>
+            <p class="font-body text-body-md text-camera-muted text-pretty" data-design-text-token="body-md">
+              Deep, unbroken primary lines show steady resilience paired with expressive intuition.
+            </p>
+          </div>
+        </div>
+
+        <!-- Horizontal Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1" role="tablist" aria-label="Filter palm lines">
+          <button type="button" data-filter="all" aria-selected="true" class="filter-pill shrink-0 rounded-full bg-mint-sage text-obsidian-charcoal px-3.5 py-1.5 font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Overview</span>
+          </button>
+          <button type="button" data-filter="life" aria-selected="false" class="filter-pill shrink-0 rounded-full bg-obsidian-charcoal border border-dark-slate-border text-camera-muted px-3.5 py-1.5 font-label text-label-md hover:text-camera-text transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Life Line</span>
+          </button>
+          <button type="button" data-filter="head" aria-selected="false" class="filter-pill shrink-0 rounded-full bg-obsidian-charcoal border border-dark-slate-border text-camera-muted px-3.5 py-1.5 font-label text-label-md hover:text-camera-text transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Head Line</span>
+          </button>
+          <button type="button" data-filter="heart" aria-selected="false" class="filter-pill shrink-0 rounded-full bg-obsidian-charcoal border border-dark-slate-border text-camera-muted px-3.5 py-1.5 font-label text-label-md hover:text-camera-text transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Heart Line</span>
+          </button>
+          <button type="button" data-filter="fate" aria-selected="false" class="filter-pill shrink-0 rounded-full bg-obsidian-charcoal border border-dark-slate-border text-camera-muted px-3.5 py-1.5 font-label text-label-md hover:text-camera-text transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Fate Line</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Scrollable Dark Cards Breaking Down Each Line -->
+      <section aria-label="Line interpretations" class="flex flex-col gap-3">
+
+        <!-- Life Line Card -->
+        <article data-line="life" class="reading-card rounded-xl bg-dark-slate border border-dark-slate-border p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-mint-sage"></span>
+              <h3 class="font-title text-title-md text-camera-text" data-design-text-token="title-md">Life Line (Jeevan Rekha)</h3>
+            </div>
+            <span class="font-mono text-mono-sm text-mint-sage" data-design-text-token="mono-sm">Strong Arc</span>
+          </div>
+          <p class="font-body text-body-md text-camera-muted text-pretty" data-design-text-token="body-md">
+            Your wide, sweeping curve around the Venus mount reflects steady vitality and a natural ability to recover quickly after busy seasons.
+          </p>
+          <div class="pt-1">
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-mint-sage" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">auto_awesome</span>
+              Synced with Vedic Hast Rekha
+            </span>
+          </div>
+        </article>
+
+        <!-- Head Line Card -->
+        <article data-line="head" class="reading-card rounded-xl bg-dark-slate border border-dark-slate-border p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-warm-copper"></span>
+              <h3 class="font-title text-title-md text-camera-text" data-design-text-token="title-md">Head Line (Mastishka Rekha)</h3>
+            </div>
+            <span class="font-mono text-mono-sm text-warm-copper" data-design-text-token="mono-sm">Gentle Slope</span>
+          </div>
+          <p class="font-body text-body-md text-camera-muted text-pretty" data-design-text-token="body-md">
+            A clear line sloping gently toward the Moon mount signals practical problem-solving balanced by creative imagination.
+          </p>
+          <div class="pt-1">
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-mint-sage" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">auto_awesome</span>
+              Synced with Vedic Hast Rekha
+            </span>
+          </div>
+        </article>
+
+        <!-- Heart Line Card -->
+        <article data-line="heart" class="reading-card rounded-xl bg-dark-slate border border-dark-slate-border p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-mint-sage"></span>
+              <h3 class="font-title text-title-md text-camera-text" data-design-text-token="title-md">Heart Line (Hridaya Rekha)</h3>
+            </div>
+            <span class="font-mono text-mono-sm text-mint-sage" data-design-text-token="mono-sm">Warm &amp; Clear</span>
+          </div>
+          <p class="font-body text-body-md text-camera-muted text-pretty" data-design-text-token="body-md">
+            Rising smoothly toward the Jupiter mount, your heart line points to loyal, sincere connections and clear emotional boundaries.
+          </p>
+          <div class="pt-1">
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-mint-sage" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">auto_awesome</span>
+              Synced with Vedic Hast Rekha
+            </span>
+          </div>
+        </article>
+
+        <!-- Fate Line Card -->
+        <article data-line="fate" class="reading-card rounded-xl bg-dark-slate border border-dark-slate-border p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-warm-copper"></span>
+              <h3 class="font-title text-title-md text-camera-text" data-design-text-token="title-md">Fate Line (Bhagya Rekha)</h3>
+            </div>
+            <span class="font-mono text-mono-sm text-warm-copper" data-design-text-token="mono-sm">Self-Directed</span>
+          </div>
+          <p class="font-body text-body-md text-camera-muted text-pretty" data-design-text-token="body-md">
+            An ascending line strengthening near mid-palm indicates self-made momentum and meaningful career pivots driven by personal purpose.
+          </p>
+          <div class="pt-1">
+            <span class="inline-flex items-center gap-1 font-label text-label-sm text-mint-sage" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">auto_awesome</span>
+              Synced with Vedic Hast Rekha
+            </span>
+          </div>
+        </article>
+
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Bar: Outlined "Scan Right Hand" + Solid Mint Sage "Discuss with AI Guide" -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-obsidian-charcoal/95 backdrop-blur-md border-t border-dark-slate-border px-page-margin py-4">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../hand-scan/HandScan.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center rounded-full border border-dark-slate-border bg-dark-slate text-camera-text px-3.5 py-3 font-label text-label-md transition-colors duration-state-change hover:border-mint-sage/50 shrink-0">
+          <span data-design-text-token="label-md">Scan Right Hand</span>
+        </a>
+
+        <a href="../ai-guide-chat/AiGuideChat.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="flex-1 inline-flex items-center justify-center rounded-full bg-mint-sage text-obsidian-charcoal px-3.5 py-3 font-label text-label-md shadow-sm transition-colors duration-state-change hover:opacity-95">
+          <span data-design-text-token="label-md">Discuss with AI Guide</span>
+        </a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const handBtn = document.getElementById('hand-switcher-pill');
+      const handText = document.getElementById('hand-switcher-text');
+      let isLeft = true;
+      if (handBtn && handText) {
+        handBtn.addEventListener('click', () => {
+          isLeft = !isLeft;
+          handText.textContent = (isLeft ? 'Left Hand' : 'Right Hand') + ' ▾';
+        });
+      }
+
+      const pills = document.querySelectorAll('.filter-pill');
+      const cards = document.querySelectorAll('.reading-card');
+      const overlays = {
+        life: document.getElementById('overlay-life'),
+        head: document.getElementById('overlay-head'),
+        heart: document.getElementById('overlay-heart'),
+        fate: document.getElementById('overlay-fate')
+      };
+
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const filter = pill.dataset.filter;
+          pills.forEach((p) => {
+            p.setAttribute('aria-selected', 'false');
+            p.classList.remove('bg-mint-sage', 'text-obsidian-charcoal');
+            p.classList.add('bg-obsidian-charcoal', 'border', 'border-dark-slate-border', 'text-camera-muted');
+          });
+          pill.setAttribute('aria-selected', 'true');
+          pill.classList.add('bg-mint-sage', 'text-obsidian-charcoal');
+          pill.classList.remove('bg-obsidian-charcoal', 'border', 'border-dark-slate-border', 'text-camera-muted');
+
+          Object.keys(overlays).forEach((key) => {
+            if (overlays[key]) {
+              overlays[key].style.opacity = (filter === 'all' || filter === key) ? '1' : '0.2';
+            }
+          });
+
+          cards.forEach((card) => {
+            if (filter === 'all' || card.dataset.line === filter) {
+              card.classList.remove('hidden');
+            } else {
+              card.classList.add('hidden');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

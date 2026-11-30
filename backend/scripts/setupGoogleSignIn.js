@@ -1,0 +1,191 @@
+/**
+ * Adds Android SHA certs, refreshes google-services.json,
+ * and writes the Web client ID for GoogleSignIn.serverClientId.
+ *
+ * One-time Console step if oauth_client is still empty:
+ *   Firebase Console → Authentication → Sign-in method → Google → Enable
+ * Then re-run: node backend/scripts/setupGoogleSignIn.js
+ */
+const fs = require('fs');
+const path = require('path');
+const { GoogleAuth } = require('google-auth-library');
+
+const PROJECT_ID = 'ai-palmistry-e3779';
+const ANDROID_APP_ID = '1:149440393688:android:a549e46923d89f18c042ad';
+const SHA1 = '1614298DBF9C2F61251788EF070548DDBCA58E88';
+const SHA256 = 'AB85BBD67F5517477E42BA807BEDA8ED2276BCB23E97DBBCBE8B0DAED0AE4064';
+const ROOT = path.resolve(__dirname, '../..');
+const BACKEND = path.resolve(__dirname, '..');
+const SA_PATH = path.join(BACKEND, 'serviceAccountKey.json');
+
+async function getClient() {
+  const auth = new GoogleAuth({
+    keyFile: SA_PATH,
+    scopes: [
+      'https://www.googleapis.com/auth/cloud-platform',
+      'https://www.googleapis.com/auth/firebase',
+      'https://www.googleapis.com/auth/identitytoolkit',
+    ],
+  });
+  return auth.getClient();
+}
+
+async function api(client, method, url, body) {
+  const res = await client.request({
+    method,
+    url,
+    data: body,
+    validateStatus: () => true,
+  });
+  if (res.status >= 400) {
+    throw new Error(`${method} ${url} -> ${res.status}: ${JSON.stringify(res.data)}`);
+  }
+  return res.data;
+}
+
+function shaUrl() {
+  // Use projects/- + encodeURIComponent so colons in app id are safe
+  return `https://firebase.googleapis.com/v1beta1/projects/-/androidApps/${encodeURIComponent(ANDROID_APP_ID)}/sha`;
+}
+
+async function addSha(client, shaHash, certType) {
+  console.log(`Adding ${certType}...`);
+  const res = await client.request({
+    method: 'POST',
+    url: shaUrl(),
+    data: { shaHash, certType },
+    validateStatus: () => true,
+  });
+  if (res.status === 200 || res.status === 201) {
+    console.log(`${certType} added:`, res.data.name || res.data);
+    return;
+  }
+  const msg = JSON.stringify(res.data);
+  if (res.status === 409 || msg.includes('ALREADY_EXISTS')) {
+    console.log(`${certType} already present`);
+    return;
+  }
+  console.warn(`${certType} status ${res.status}:`, msg.slice(0, 300));
+}
+
+async function listSha(client) {
+  const data = await api(client, 'GET', shaUrl());
+  console.log(
+    'SHA certificates:',
+    (data.certificates || []).map((c) => `${c.certType}=${c.shaHash}`).join(', ') || '(none)'
+  );
+}
+
+async function refreshAndroidConfig(client) {
+  const data = await api(
+    client,
+    'GET',
+    `https://firebase.googleapis.com/v1beta1/projects/${PROJECT_ID}/androidApps/${encodeURIComponent(ANDROID_APP_ID)}/config`
+  );
+  const raw = Buffer.from(data.configFileContents, 'base64').toString('utf8');
+  const out = path.join(ROOT, 'android', 'app', 'google-services.json');
+  fs.writeFileSync(out, raw, 'utf8');
+  console.log('Updated', out);
+  return JSON.parse(raw);
+}
+
+async function enableGoogleSignIn(client, webClientId, webClientSecret) {
+  console.log('Enabling Google IdP...');
+  const body = {
+    name: `projects/${PROJECT_ID}/defaultSupportedIdpConfigs/google.com`,
+    enabled: true,
+    clientId: webClientId,
+    clientSecret: webClientSecret || 'GOCSPX-placeholder',
+  };
+  const create = await client.request({
+    method: 'POST',
+    url: `https://identitytoolkit.googleapis.com/v2/projects/${PROJECT_ID}/defaultSupportedIdpConfigs?idpId=google.com`,
+    data: body,
+    validateStatus: () => true,
+  });
+  console.log('Google IdP create', create.status, JSON.stringify(create.data).slice(0, 250));
+  if (create.status === 409 || create.status >= 400) {
+    const patch = await client.request({
+      method: 'PATCH',
+      url: `https://identitytoolkit.googleapis.com/v2/projects/${PROJECT_ID}/defaultSupportedIdpConfigs/google.com?updateMask=enabled,clientId,clientSecret`,
+      data: {
+        enabled: true,
+        clientId: webClientId,
+        ...(webClientSecret ? { clientSecret: webClientSecret } : {}),
+      },
+      validateStatus: () => true,
+    });
+    console.log('Google IdP patch', patch.status, JSON.stringify(patch.data).slice(0, 250));
+  }
+}
+
+function extractServerClientId(androidJson) {
+  const clients = androidJson?.client?.[0]?.oauth_client || [];
+  const webFromAndroid = clients.find((c) => c.client_type === 3);
+  if (webFromAndroid?.client_id) return webFromAndroid.client_id;
+
+  const other =
+    androidJson?.client?.[0]?.services?.appinvite_service?.other_platform_oauth_client || [];
+  const webOther = other.find((c) => c.client_type === 3);
+  if (webOther?.client_id) return webOther.client_id;
+
+  return null;
+}
+
+function writeDartConfig(serverClientId) {
+  const out = path.join(ROOT, 'lib', 'firebase_google_config.dart');
+  fs.writeFileSync(
+    out,
+    `/// Web OAuth client ID used as GoogleSignIn serverClientId on Android.
+/// Generated by backend/scripts/setupGoogleSignIn.js
+const String kGoogleServerClientId = '${serverClientId || ''}';
+`,
+    'utf8'
+  );
+  console.log('Wrote', out, 'serverClientId=', serverClientId || '(empty)');
+}
+
+async function main() {
+  const client = await getClient();
+  await addSha(client, SHA1, 'SHA_1');
+  await addSha(client, SHA256, 'SHA_256');
+  await listSha(client);
+
+  await new Promise((r) => setTimeout(r, 2000));
+
+  let androidJson = await refreshAndroidConfig(client);
+  let serverClientId = extractServerClientId(androidJson);
+
+  // Optional override: GOOGLE_WEB_CLIENT_ID / GOOGLE_WEB_CLIENT_SECRET env vars
+  if (process.env.GOOGLE_WEB_CLIENT_ID) {
+    serverClientId = process.env.GOOGLE_WEB_CLIENT_ID;
+    console.log('Using GOOGLE_WEB_CLIENT_ID from env');
+  }
+
+  if (!serverClientId) {
+    console.log('No web oauth_client yet. Waiting and refreshing again...');
+    await new Promise((r) => setTimeout(r, 5000));
+    androidJson = await refreshAndroidConfig(client);
+    serverClientId = extractServerClientId(androidJson) || process.env.GOOGLE_WEB_CLIENT_ID || null;
+  }
+
+  if (serverClientId) {
+    await enableGoogleSignIn(client, serverClientId, process.env.GOOGLE_WEB_CLIENT_SECRET);
+  } else {
+    console.warn(
+      '\n*** ACTION NEEDED ***\n' +
+        'google-services.json still has empty oauth_client.\n' +
+        '1. Open https://console.firebase.google.com/project/ai-palmistry-e3779/authentication/providers\n' +
+        '2. Enable Google sign-in (Firebase will mint a Web client ID)\n' +
+        '3. Re-run: node backend/scripts/setupGoogleSignIn.js\n'
+    );
+  }
+
+  writeDartConfig(serverClientId);
+  console.log('Done');
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

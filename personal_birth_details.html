@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal &amp; Birth Details — AstraVeda</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'alabaster-cream': '#FAF8F5',
+        'pure-white': '#FFFFFF',
+        'warm-gray-border': '#EAE6DF',
+        'electric-indigo': '#5B46E8',
+        'terracotta-coral': '#D97757',
+        'deep-charcoal': '#18181B',
+        'primary': '#5B46E8',
+        'on-primary': '#FFFFFF',
+        'primary-tint': '#F3EEFF',
+        'primary-container': '#E4DFFF',
+        'on-primary-container': '#160066',
+        'secondary': '#D97757',
+        'on-secondary': '#18181B',
+        'secondary-tint': '#FFEDE8',
+        'secondary-text': '#99462A',
+        'surface': '#FAF8F5',
+        'on-surface': '#18181B',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#18181B',
+        'surface-muted': '#F3F0EC',
+        'on-surface-muted': '#5F5E61',
+        'outline': '#EAE6DF',
+        'outline-strong': '#D4CFC7',
+        'camera-bg': '#0B0C10',
+        'camera-surface': '#16181D',
+        'camera-glass': '#1C1E24',
+        'camera-border': '#2E323B',
+        'camera-text': '#FAFAFA',
+        'camera-muted': '#A1A1AA',
+        'emerald-aligned': '#10B981',
+        'obsidian-charcoal': '#111210',
+        'dark-slate': '#1B1D1A',
+        'dark-slate-border': '#2A2D28',
+        'mint-sage': '#64B692',
+        'warm-copper': '#E58E58',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&amp;family=Raleway:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface px-page-margin pt-10 pb-8 flex flex-col justify-between gap-6" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div class="flex flex-col gap-6">
+      <!-- Top Bar with Back Button & Step Indicator -->
+      <header class="flex items-center justify-between">
+        <a href="../tradition-onboarding/TraditionOnboarding.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to tradition selection" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-card text-on-surface border border-outline transition-colors duration-state-change ease-state-change hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex items-center gap-1.5" aria-label="Step 2 of 2">
+          <span class="h-1.5 w-2 rounded-full bg-primary/30"></span>
+          <span class="h-1.5 w-6 rounded-full bg-primary"></span>
+        </div>
+      </header>
+
+      <!-- Editorial Title -->
+      <div class="flex flex-col gap-2">
+        <h1 class="font-headline text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">Personal &amp; Birth Details</h1>
+        <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+          Precision coordinates align your natal chart, lunar houses, and daily transits.
+        </p>
+      </div>
+
+      <!-- Birth Details Form -->
+      <form class="flex flex-col gap-4" onsubmit="event.preventDefault(); window.location.href=&#39;../home-dashboard/HomeDashboard.html&#39;;">
+
+        <!-- Full Name -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Full Name</span>
+          <input type="text" value="Alex Rivera" placeholder="Enter your full name" class="w-full rounded-md bg-surface-card border border-outline px-4 py-3.5 font-body text-body-lg text-on-surface placeholder:text-on-surface-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change ease-state-change">
+        </label>
+
+        <!-- Date of Birth -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Date of Birth</span>
+          <div class="relative flex items-center">
+            <input type="text" value="May 14, 1994" placeholder="MM / DD / YYYY" class="w-full rounded-md bg-surface-card border border-outline px-4 py-3.5 font-body text-body-lg text-on-surface tabular-nums placeholder:text-on-surface-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change ease-state-change">
+            <span aria-hidden="true" class="material-symbols-outlined text-on-surface-muted text-title-lg absolute right-4 pointer-events-none">calendar_today</span>
+          </div>
+        </label>
+
+        <!-- Exact Birth Time -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Exact Birth Time</span>
+          <div class="relative flex items-center">
+            <input id="birth-time-input" type="text" value="06:42 AM" placeholder="HH : MM AM/PM" class="w-full rounded-md bg-surface-card border border-outline px-4 py-3.5 font-mono text-body-lg text-on-surface tabular-nums placeholder:text-on-surface-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change ease-state-change">
+            <span aria-hidden="true" class="material-symbols-outlined text-on-surface-muted text-title-lg absolute right-4 pointer-events-none">schedule</span>
+          </div>
+        </label>
+
+        <!-- Toggle: I don't know my exact birth time -->
+        <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label" class="flex items-center justify-between gap-4 rounded-md bg-surface-card border border-outline px-4 py-3.5 cursor-pointer">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">I don&#39;t know my exact birth time</span>
+          <button id="unknown-time-toggle" type="button" role="switch" aria-checked="false" class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-outline-strong p-0.5 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span id="unknown-time-thumb" class="pointer-events-none inline-block h-6 w-6 rounded-full bg-surface-card shadow-sm transform translate-x-0 transition-transform duration-state-change ease-state-change"></span>
+          </button>
+        </label>
+
+        <!-- Place of Birth with Location Pin Icon -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Place of Birth</span>
+          <div class="relative flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined text-secondary text-title-lg absolute left-4 pointer-events-none">location_on</span>
+            <input type="text" value="San Francisco, CA" placeholder="City, Country" class="w-full rounded-md bg-surface-card border border-outline pl-11 pr-4 py-3.5 font-body text-body-lg text-on-surface placeholder:text-on-surface-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change ease-state-change">
+          </div>
+        </label>
+
+      </form>
+    </div>
+
+    <!-- Bottom Primary CTA -->
+    <footer class="pt-4">
+      <a href="../home-dashboard/HomeDashboard.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-6 py-4 font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change hover:opacity-95 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        <span data-design-text-token="label-lg">Generate My Profile</span>
+      </a>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const toggle = document.getElementById('unknown-time-toggle');
+      const thumb = document.getElementById('unknown-time-thumb');
+      const timeInput = document.getElementById('birth-time-input');
+      if (!toggle || !thumb || !timeInput) return;
+
+      toggle.addEventListener('click', () => {
+        const isChecked = toggle.getAttribute('aria-checked') === 'true';
+        const next = !isChecked;
+        toggle.setAttribute('aria-checked', String(next));
+        if (next) {
+          toggle.classList.remove('bg-outline-strong');
+          toggle.classList.add('bg-primary');
+          thumb.classList.remove('translate-x-0');
+          thumb.classList.add('translate-x-5');
+          timeInput.disabled = true;
+          timeInput.value = '12:00 PM (Solar Noon)';
+          timeInput.classList.add('opacity-50');
+        } else {
+          toggle.classList.add('bg-outline-strong');
+          toggle.classList.remove('bg-primary');
+          thumb.classList.add('translate-x-0');
+          thumb.classList.remove('translate-x-5');
+          timeInput.disabled = false;
+          timeInput.value = '06:42 AM';
+          timeInput.classList.remove('opacity-50');
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

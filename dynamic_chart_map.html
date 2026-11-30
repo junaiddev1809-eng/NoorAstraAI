@@ -1,0 +1,310 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dynamic Chart &amp; Map — AstraVeda</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'alabaster-cream': '#FAF8F5',
+        'pure-white': '#FFFFFF',
+        'warm-gray-border': '#EAE6DF',
+        'electric-indigo': '#5B46E8',
+        'terracotta-coral': '#D97757',
+        'deep-charcoal': '#18181B',
+        'primary': '#5B46E8',
+        'on-primary': '#FFFFFF',
+        'primary-tint': '#F3EEFF',
+        'primary-container': '#E4DFFF',
+        'on-primary-container': '#160066',
+        'secondary': '#D97757',
+        'on-secondary': '#18181B',
+        'secondary-tint': '#FFEDE8',
+        'secondary-text': '#99462A',
+        'surface': '#FAF8F5',
+        'on-surface': '#18181B',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#18181B',
+        'surface-muted': '#F3F0EC',
+        'on-surface-muted': '#5F5E61',
+        'outline': '#EAE6DF',
+        'outline-strong': '#D4CFC7',
+        'camera-bg': '#0B0C10',
+        'camera-surface': '#16181D',
+        'camera-glass': '#1C1E24',
+        'camera-border': '#2E323B',
+        'camera-text': '#FAFAFA',
+        'camera-muted': '#A1A1AA',
+        'emerald-aligned': '#10B981',
+        'obsidian-charcoal': '#111210',
+        'dark-slate': '#1B1D1A',
+        'dark-slate-border': '#2A2D28',
+        'mint-sage': '#64B692',
+        'warm-copper': '#E58E58',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&amp;family=Raleway:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface px-page-margin pt-10 pb-28 flex flex-col gap-5 relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header with Tradition Switcher Pill -->
+    <header class="flex items-center justify-between gap-3">
+      <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Cosmic Map</h1>
+      <button id="chart-tradition-switcher" type="button" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-1.5 rounded-full bg-surface-card/85 backdrop-blur-md border border-outline px-3.5 py-1.5 font-label text-label-md text-on-surface shadow-sm transition-colors duration-state-change ease-state-change hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">auto_awesome</span>
+        <span id="chart-tradition-label" data-design-text-token="label-md">Hindu / Vedic ▾</span>
+      </button>
+    </header>
+
+    <!-- Sleek Segmented Pill Toggle: Visual Map vs Data Breakdown -->
+    <div role="tablist" aria-label="Chart view mode" class="rounded-full bg-surface-muted border border-outline p-1 grid grid-cols-2 gap-1">
+      <button id="tab-visual" type="button" role="tab" aria-selected="true" aria-controls="panel-visual" class="rounded-full bg-surface-card text-on-surface shadow-sm py-2 px-4 font-label text-label-md transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-md">Visual Map</span>
+      </button>
+      <button id="tab-data" type="button" role="tab" aria-selected="false" aria-controls="panel-data" class="rounded-full text-on-surface-muted py-2 px-4 font-label text-label-md transition-colors duration-state-change ease-state-change hover:text-on-surface">
+        <span data-design-text-token="label-md">Data Breakdown</span>
+      </button>
+    </div>
+
+    <main class="flex flex-col gap-5">
+
+      <!-- Visual Map Panel -->
+      <section id="panel-visual" role="tabpanel" aria-labelledby="tab-visual">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-surface-card border border-outline p-5 shadow-sm flex flex-col items-center gap-4">
+          <div class="w-full flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Natal &amp; Transit Wheel</span>
+            <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">23°14&#39; Taurus</span>
+          </div>
+
+          <!-- Minimalist Geometric Astrological Diagram in Thin Electric Indigo & Terracotta Lines -->
+          <div class="w-full max-w-[260px] aspect-square flex items-center justify-center">
+            <svg viewBox="0 0 280 280" class="w-full h-full" fill="none" aria-label="Minimalist geometric astrological chart diagram">
+              <!-- Outer zodiac rings (Electric Indigo) -->
+              <circle cx="140" cy="140" r="126" stroke="#5B46E8" stroke-width="1.2" stroke-opacity="0.35"></circle>
+              <circle cx="140" cy="140" r="106" stroke="#5B46E8" stroke-width="1.2"></circle>
+              <circle cx="140" cy="140" r="64" stroke="#D97757" stroke-width="1.1" stroke-dasharray="3 4"></circle>
+              <circle cx="140" cy="140" r="24" stroke="#5B46E8" stroke-width="1.2"></circle>
+
+              <!-- 12 House radial spokes -->
+              <line x1="140" y1="14" x2="140" y2="266" stroke="#5B46E8" stroke-width="0.9" stroke-opacity="0.25"></line>
+              <line x1="14" y1="140" x2="266" y2="140" stroke="#5B46E8" stroke-width="0.9" stroke-opacity="0.25"></line>
+              <line x1="51" y1="51" x2="229" y2="229" stroke="#5B46E8" stroke-width="0.9" stroke-opacity="0.25"></line>
+              <line x1="229" y1="51" x2="51" y2="229" stroke="#5B46E8" stroke-width="0.9" stroke-opacity="0.25"></line>
+
+              <!-- Sacred Geometry Aspect Triangles (Indigo & Terracotta) -->
+              <polygon points="140,34 232,193 48,193" stroke="#5B46E8" stroke-width="1.25" stroke-linejoin="round"></polygon>
+              <polygon points="140,246 48,87 232,87" stroke="#D97757" stroke-width="1.2" stroke-linejoin="round"></polygon>
+              <rect x="76" y="76" width="128" height="128" transform="rotate(45 140 140)" stroke="#5B46E8" stroke-width="0.9" stroke-opacity="0.45"></rect>
+
+              <!-- Planetary Nodes -->
+              <circle cx="140" cy="34" r="5" fill="#5B46E8"></circle>
+              <circle cx="232" cy="193" r="4.5" fill="#D97757"></circle>
+              <circle cx="48" cy="193" r="4.5" fill="#FFFFFF" stroke="#5B46E8" stroke-width="1.5"></circle>
+              <circle cx="140" cy="246" r="4.5" fill="#D97757"></circle>
+              <circle cx="140" cy="140" r="3.5" fill="#5B46E8"></circle>
+            </svg>
+          </div>
+
+          <div class="w-full flex items-center justify-center gap-5 pt-1 border-t border-outline">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Trine Aspects</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+              <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Lunar Nodes</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Data Breakdown Panel (hidden by default) -->
+      <section id="panel-data" role="tabpanel" aria-labelledby="tab-data" class="hidden">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-surface-card border border-outline p-5 shadow-sm flex flex-col gap-3">
+          <div class="flex items-center justify-between pb-2 border-b border-outline">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Planetary Positions</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted" data-design-text-token="mono-sm">Lahiri Ayanamsa</span>
+          </div>
+          <div class="flex items-center justify-between py-1.5">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Lagna (Ascendant)</span>
+            <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">Taurus 23°14&#39;</span>
+          </div>
+          <div class="flex items-center justify-between py-1.5">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Chandra (Moon)</span>
+            <span class="font-mono text-mono-sm text-secondary-text tabular-nums" data-design-text-token="mono-sm">Rohini 14°08&#39;</span>
+          </div>
+          <div class="flex items-center justify-between py-1.5">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Surya (Sun)</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">Aries 29°41&#39;</span>
+          </div>
+          <div class="flex items-center justify-between py-1.5">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Shukra (Venus)</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">Gemini 06°52&#39;</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3 Horizontal Summary Cards -->
+      <section aria-label="Chart summary metrics" class="grid grid-cols-3 gap-gutter-sm items-stretch">
+        <article data-component-id="card-metric" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-surface-card border border-outline p-3 shadow-sm flex flex-col justify-between gap-2">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Primary Alignment</span>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Taurus</span>
+            <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">Rohini</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-metric" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-surface-card border border-outline p-3 shadow-sm flex flex-col justify-between gap-2">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Lunar Phase</span>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Waxing</span>
+            <span class="font-mono text-mono-sm text-secondary-text tabular-nums" data-design-text-token="mono-sm">74% Illum.</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-metric" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-surface-card border border-outline p-3 shadow-sm flex flex-col justify-between gap-2">
+          <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Current Life Cycle</span>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Venus</span>
+            <span class="font-mono text-mono-sm text-on-surface-muted tabular-nums" data-design-text-token="mono-sm">Year 4 / 20</span>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Floating Bottom Navigation Bar (4 Tabs - Identical Shell) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-40px)] max-w-[350px] z-30">
+      <div class="rounded-full bg-surface-card/85 backdrop-blur-md border border-outline px-3 py-2 shadow-md grid grid-cols-4 items-center">
+        <a href="../home-dashboard/HomeDashboard.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="../cosmic-map/CosmicMap.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1 text-primary">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">explore</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">My Map</span>
+        </a>
+        <a href="../ai-guide-chat/AiGuideChat.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">forum</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">AI Guide</span>
+        </a>
+        <a href="../birth-details/BirthDetails.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const tabVisual = document.getElementById('tab-visual');
+      const tabData = document.getElementById('tab-data');
+      const panelVisual = document.getElementById('panel-visual');
+      const panelData = document.getElementById('panel-data');
+
+      if (tabVisual && tabData && panelVisual && panelData) {
+        tabVisual.addEventListener('click', () => {
+          tabVisual.setAttribute('aria-selected', 'true');
+          tabData.setAttribute('aria-selected', 'false');
+          tabVisual.classList.add('bg-surface-card', 'text-on-surface', 'shadow-sm');
+          tabVisual.classList.remove('text-on-surface-muted');
+          tabData.classList.remove('bg-surface-card', 'text-on-surface', 'shadow-sm');
+          tabData.classList.add('text-on-surface-muted');
+          panelVisual.classList.remove('hidden');
+          panelData.classList.add('hidden');
+        });
+
+        tabData.addEventListener('click', () => {
+          tabData.setAttribute('aria-selected', 'true');
+          tabVisual.setAttribute('aria-selected', 'false');
+          tabData.classList.add('bg-surface-card', 'text-on-surface', 'shadow-sm');
+          tabData.classList.remove('text-on-surface-muted');
+          tabVisual.classList.remove('bg-surface-card', 'text-on-surface', 'shadow-sm');
+          tabVisual.classList.add('text-on-surface-muted');
+          panelData.classList.remove('hidden');
+          panelVisual.classList.add('hidden');
+        });
+      }
+
+      const traditions = ['Hindu / Vedic', 'Western Astrology', 'Islamic / Lunar', 'Chinese / BaZi'];
+      let idx = 0;
+      const btn = document.getElementById('chart-tradition-switcher');
+      const label = document.getElementById('chart-tradition-label');
+      if (btn && label) {
+        btn.addEventListener('click', () => {
+          idx = (idx + 1) % traditions.length;
+          label.textContent = traditions[idx] + ' ▾';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Palm Analyzing — AstraVeda</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'alabaster-cream': '#FAF8F5',
+        'pure-white': '#FFFFFF',
+        'warm-gray-border': '#EAE6DF',
+        'electric-indigo': '#5B46E8',
+        'terracotta-coral': '#D97757',
+        'deep-charcoal': '#18181B',
+        'primary': '#5B46E8',
+        'on-primary': '#FFFFFF',
+        'primary-tint': '#F3EEFF',
+        'primary-container': '#E4DFFF',
+        'on-primary-container': '#160066',
+        'secondary': '#D97757',
+        'on-secondary': '#18181B',
+        'secondary-tint': '#FFEDE8',
+        'secondary-text': '#99462A',
+        'surface': '#FAF8F5',
+        'on-surface': '#18181B',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#18181B',
+        'surface-muted': '#F3F0EC',
+        'on-surface-muted': '#5F5E61',
+        'outline': '#EAE6DF',
+        'outline-strong': '#D4CFC7',
+        'camera-bg': '#0B0C10',
+        'camera-surface': '#16181D',
+        'camera-glass': '#1C1E24',
+        'camera-border': '#2E323B',
+        'camera-text': '#FAFAFA',
+        'camera-muted': '#A1A1AA',
+        'emerald-aligned': '#10B981',
+        'obsidian-charcoal': '#111210',
+        'dark-slate': '#1B1D1A',
+        'dark-slate-border': '#2A2D28',
+        'mint-sage': '#64B692',
+        'warm-copper': '#E58E58',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&amp;family=Raleway:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+    .palm-trace-glow {
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-obsidian-charcoal text-camera-text antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-obsidian-charcoal px-page-margin pt-10 pb-8 flex flex-col justify-between gap-6" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-3">
+      <a href="../hand-scan/HandScan.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to hand scanner" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-slate border border-dark-slate-border text-camera-text transition-colors duration-state-change ease-state-change hover:bg-camera-glass">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+
+      <div class="inline-flex items-center gap-2 rounded-full bg-dark-slate border border-dark-slate-border px-3.5 py-1.5">
+        <span class="w-2 h-2 rounded-full bg-mint-sage"></span>
+        <span class="font-label text-label-md text-camera-text" data-design-text-token="label-md">Analyzing Left Palm</span>
+      </div>
+
+      <span class="w-10 h-10" aria-hidden="true"></span>
+    </header>
+
+    <!-- Centerpiece: Captured Palm Photo with Glowing Mint Sage & Copper Vector Tracing -->
+    <main class="flex-1 flex flex-col items-center justify-center gap-6">
+
+      <div class="relative w-full max-w-[300px] aspect-[3/4] rounded-xl overflow-hidden border border-dark-slate-border bg-dark-slate shadow-2xl">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCfg6r3zgLUFPxz3rWpX_w4eHpEe6-gmsswL7atGuEChuXjgDYLNnycl-lGyCGdqjhWlivrU7xPBTt9COgNNizN24uZRyALL7Igun1IzzYDsHUgt0aKw5B3Vkczblv6lvS2i6R67IDWyYEV4uCljUamkAPPVx-UNaWxR6UhWvTT6tAmZF57fQBpJkHFPQCmbtB9Ei14kybOJEjCzmx_Z7XaZ1r0EizTINTWohqMp_AI7s6kF7afpPc8" alt="Captured left palm scan" class="w-full h-full object-cover opacity-85">
+        <!-- Subtle Edge Scrim -->
+        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-charcoal/80 via-transparent to-obsidian-charcoal/40 pointer-events-none"></div>
+
+        <!-- Glowing Vector Lines Tracing Heart, Head, Life, and Fate Lines -->
+        <svg viewBox="0 0 300 400" class="absolute inset-0 w-full h-full palm-trace-glow" fill="none" aria-label="Palm line vector tracing">
+          <defs>
+            <filter id="glow-mint" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.5" result="blur"></feGaussianBlur>
+              <feMerge>
+                <feMergeNode in="blur"></feMergeNode>
+                <feMergeNode in="SourceGraphic"></feMergeNode>
+              </feMerge>
+            </filter>
+            <filter id="glow-copper" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.5" result="blur"></feGaussianBlur>
+              <feMerge>
+                <feMergeNode in="blur"></feMergeNode>
+                <feMergeNode in="SourceGraphic"></feMergeNode>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Heart Line (Mint Sage) -->
+          <path d="M84 198 C122 186 168 188 214 166" stroke="#64B692" stroke-width="2.5" stroke-linecap="round" filter="url(#glow-mint)"></path>
+          <circle cx="84" cy="198" r="4" fill="#64B692"></circle>
+          <circle cx="214" cy="166" r="4" fill="#64B692"></circle>
+
+          <!-- Head Line (Warm Copper) -->
+          <path d="M86 226 C128 228 172 242 212 260" stroke="#E58E58" stroke-width="2.5" stroke-linecap="round" filter="url(#glow-copper)"></path>
+          <circle cx="86" cy="226" r="4" fill="#E58E58"></circle>
+          <circle cx="212" cy="260" r="4" fill="#E58E58"></circle>
+
+          <!-- Life Line (Mint Sage) -->
+          <path d="M92 230 C122 256 134 294 128 338" stroke="#64B692" stroke-width="2.5" stroke-linecap="round" filter="url(#glow-mint)"></path>
+          <circle cx="128" cy="338" r="4" fill="#64B692"></circle>
+
+          <!-- Fate Line (Warm Copper) -->
+          <path d="M156 334 C156 286 154 242 158 184" stroke="#E58E58" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" filter="url(#glow-copper)"></path>
+          <circle cx="158" cy="184" r="3.5" fill="#E58E58"></circle>
+        </svg>
+
+        <!-- Compact Legend Overlay -->
+        <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-2 rounded-lg bg-obsidian-charcoal/75 backdrop-blur-md border border-dark-slate-border">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-camera-text" data-design-text-token="label-sm">
+              <span class="w-2 h-2 rounded-full bg-mint-sage"></span>
+              Heart &amp; Life
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-camera-text" data-design-text-token="label-sm">
+              <span class="w-2 h-2 rounded-full bg-warm-copper"></span>
+              Head &amp; Fate
+            </span>
+          </div>
+          <span class="font-mono text-mono-sm text-mint-sage tabular-nums" data-design-text-token="mono-sm">4 LINES</span>
+        </div>
+      </div>
+
+      <!-- Progress & 3-Step Checklist Dark Slate Card -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full rounded-xl bg-dark-slate border border-dark-slate-border p-5 shadow-lg flex flex-col gap-4">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-title text-title-md text-camera-text" data-design-text-token="title-md">Mapping Palm Geometry</span>
+            <span class="font-mono text-mono-sm text-mint-sage tabular-nums" data-design-text-token="mono-sm">85%</span>
+          </div>
+          <!-- Progress Bar at 85% -->
+          <div class="w-full h-2 rounded-full bg-dark-slate-border overflow-hidden" role="progressbar" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">
+            <div class="h-full w-[85%] rounded-full bg-gradient-to-r from-mint-sage to-warm-copper"></div>
+          </div>
+        </div>
+
+        <!-- 3-Step Checklist with Green Checkmarks -->
+        <ul class="flex flex-col gap-3 pt-1">
+          <li class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-mint-sage text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-body text-body-md text-camera-text" data-design-text-token="body-md">Detecting major palm lines</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-mint-sage text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-body text-body-md text-camera-text" data-design-text-token="body-md">Cross-referencing with your active tradition</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-mint-sage text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span class="font-body text-body-md text-camera-text" data-design-text-token="body-md">Preparing AI insights</span>
+          </li>
+        </ul>
+      </article>
+
+    </main>
+
+    <!-- Bottom Action Link to Results -->
+    <footer class="pt-2">
+      <a href="../palm-reading-results/PalmReadingResults.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-mint-sage text-obsidian-charcoal px-6 py-3.5 font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change hover:opacity-95">
+        <span data-design-text-token="label-lg">View Palm Reading</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+      </a>
+    </footer>
+
+  </div>
+
+
+</body></html>

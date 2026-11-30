@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Dashboard — AstraVeda</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'alabaster-cream': '#FAF8F5',
+        'pure-white': '#FFFFFF',
+        'warm-gray-border': '#EAE6DF',
+        'electric-indigo': '#5B46E8',
+        'terracotta-coral': '#D97757',
+        'deep-charcoal': '#18181B',
+        'primary': '#5B46E8',
+        'on-primary': '#FFFFFF',
+        'primary-tint': '#F3EEFF',
+        'primary-container': '#E4DFFF',
+        'on-primary-container': '#160066',
+        'secondary': '#D97757',
+        'on-secondary': '#18181B',
+        'secondary-tint': '#FFEDE8',
+        'secondary-text': '#99462A',
+        'surface': '#FAF8F5',
+        'on-surface': '#18181B',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#18181B',
+        'surface-muted': '#F3F0EC',
+        'on-surface-muted': '#5F5E61',
+        'outline': '#EAE6DF',
+        'outline-strong': '#D4CFC7',
+        'camera-bg': '#0B0C10',
+        'camera-surface': '#16181D',
+        'camera-glass': '#1C1E24',
+        'camera-border': '#2E323B',
+        'camera-text': '#FAFAFA',
+        'camera-muted': '#A1A1AA',
+        'emerald-aligned': '#10B981',
+        'obsidian-charcoal': '#111210',
+        'dark-slate': '#1B1D1A',
+        'dark-slate-border': '#2A2D28',
+        'mint-sage': '#64B692',
+        'warm-copper': '#E58E58',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&amp;family=Raleway:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-surface px-page-margin pt-10 pb-28 flex flex-col gap-6 relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Bar: Greeting, Active Tradition Switcher, Notification Icon -->
+    <header class="flex items-center justify-between gap-3">
+      <div class="flex flex-col gap-1">
+        <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Sunday, Nov 29</span>
+        <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Good morning, Alex</h1>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="tradition-switcher" type="button" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-1.5 rounded-full bg-surface-card/85 backdrop-blur-md border border-outline px-3 py-2 font-label text-label-md text-on-surface shadow-sm transition-colors duration-state-change ease-state-change hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">auto_awesome</span>
+          <span id="active-tradition-label" data-design-text-token="label-md">Active Tradition ▾</span>
+        </button>
+
+        <button type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Notifications" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-card text-on-surface border border-outline shadow-sm transition-colors duration-state-change ease-state-change hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex flex-col gap-6">
+
+      <!-- Hero Card: Soft Gradient Mesh (Cream to Faint Lavender/Peach) -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl border border-outline p-6 shadow-sm flex flex-col gap-4 bg-gradient-to-br from-surface-card via-primary-tint to-secondary-tint">
+        <header class="flex items-center justify-between gap-2">
+          <span class="font-label text-label-md text-primary uppercase tracking-wider" data-design-text-token="label-md">Today&#39;s Guidance</span>
+          <span class="font-mono text-mono-sm text-secondary-text tabular-nums" data-design-text-token="mono-sm">Rohini • Waxing</span>
+        </header>
+
+        <div class="flex flex-col gap-2">
+          <h2 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Clarity arrives through quiet observation
+          </h2>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+            With the Moon harmonizing your fourth house, step back from urgent decisions and anchor your creative priorities before midday.
+          </p>
+        </div>
+
+        <footer class="pt-1">
+          <a href="../ai-guide-chat/AiGuideChat.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 rounded-full bg-surface-card text-on-surface border border-outline px-5 py-2.5 font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-lg">Read Full Insight</span>
+          </a>
+        </footer>
+      </article>
+
+      <!-- 2x2 Feature Grid -->
+      <section aria-label="Explore AstraVeda" class="grid grid-cols-2 gap-gutter-md items-stretch">
+
+        <!-- Tile 1: My Cosmic Map -->
+        <a href="../cosmic-map/CosmicMap.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-xl bg-surface-card border border-outline p-4 shadow-sm flex flex-col justify-between gap-5 transition-colors duration-state-change ease-state-change hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <div class="w-10 h-10 rounded-full bg-primary-tint flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">explore</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h3 class="font-title text-title-md text-on-surface-card" data-design-text-token="title-md">My Cosmic Map</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Natal &amp; transit chart</p>
+          </div>
+        </a>
+
+        <!-- Tile 2: Ask AI Guide -->
+        <a href="../ai-guide-chat/AiGuideChat.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-xl bg-surface-card border border-outline p-4 shadow-sm flex flex-col justify-between gap-5 transition-colors duration-state-change ease-state-change hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <div class="w-10 h-10 rounded-full bg-secondary-tint flex items-center justify-center text-secondary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">forum</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h3 class="font-title text-title-md text-on-surface-card" data-design-text-token="title-md">Ask AI Guide</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Personal dialogue</p>
+          </div>
+        </a>
+
+        <!-- Tile 3: Compatibility -->
+        <a href="../ai-guide-chat/AiGuideChat.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-xl bg-surface-card border border-outline p-4 shadow-sm flex flex-col justify-between gap-5 transition-colors duration-state-change ease-state-change hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <div class="w-10 h-10 rounded-full bg-secondary-tint flex items-center justify-center text-secondary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">diversity_1</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h3 class="font-title text-title-md text-on-surface-card" data-design-text-token="title-md">Compatibility</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Synastry &amp; bonds</p>
+          </div>
+        </a>
+
+        <!-- Tile 4: Daily Phases -->
+        <a href="../cosmic-map/CosmicMap.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-xl bg-surface-card border border-outline p-4 shadow-sm flex flex-col justify-between gap-5 transition-colors duration-state-change ease-state-change hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <div class="w-10 h-10 rounded-full bg-primary-tint flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h3 class="font-title text-title-md text-on-surface-card" data-design-text-token="title-md">Daily Phases</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Lunar &amp; solar hours</p>
+          </div>
+        </a>
+
+      </section>
+    </main>
+
+    <!-- Floating Bottom Navigation Bar (4 Tabs) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-40px)] max-w-[350px] z-30">
+      <div class="rounded-full bg-surface-card/85 backdrop-blur-md border border-outline px-3 py-2 shadow-md grid grid-cols-4 items-center">
+        <a href="../home-dashboard/HomeDashboard.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1 text-primary">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="../cosmic-map/CosmicMap.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">explore</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">My Map</span>
+        </a>
+        <a href="../ai-guide-chat/AiGuideChat.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">forum</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">AI Guide</span>
+        </a>
+        <a href="../birth-details/BirthDetails.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const traditions = ['Hindu / Vedic', 'Western Astrology', 'Islamic / Lunar', 'Chinese / BaZi'];
+      let idx = 0;
+      const btn = document.getElementById('tradition-switcher');
+      const label = document.getElementById('active-tradition-label');
+      if (btn && label) {
+        btn.addEventListener('click', () => {
+          idx = (idx + 1) % traditions.length;
+          label.textContent = traditions[idx] + ' ▾';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

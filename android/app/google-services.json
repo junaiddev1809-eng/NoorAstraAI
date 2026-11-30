@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "149440393688",
+    "project_id": "ai-palmistry-e3779",
+    "storage_bucket": "ai-palmistry-e3779.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:149440393688:android:a549e46923d89f18c042ad",
+        "android_client_info": {
+          "package_name": "com.astraveda.astraveda"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "149440393688-0hd1d85ggiim5epolnu7u2hic5tbu68j.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.astraveda.astraveda",
+            "certificate_hash": "1614298dbf9c2f61251788ef070548ddbca58e88"
+          }
+        },
+        {
+          "client_id": "149440393688-ubqh9f464apmnn2aivi1mppubs7ok237.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC8ATcHwNNRbhudxxBGFdLM9YjlXWl6pD0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "149440393688-ubqh9f464apmnn2aivi1mppubs7ok237.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
