@@ -249,7 +249,7 @@ async function createTransitSnapshot(profile) {
   return buildChartFromOrigin(origin, profile.tradition);
 }
 
-const GUIDANCE_SYSTEM = `You are NoorAstra AI, a serene multi-tradition astrology companion.
+const GUIDANCE_SYSTEM = `You are AllAstrologyAI, a serene multi-tradition astrology companion.
 Tone: warm, poetic yet grounded, culturally respectful. Avoid generic horoscope clichés and tech buzzwords.
 Use Title Case for headings. Prefer "Tradition", "Cosmic Map", and "AI Guide" terminology.
 Always respond with valid JSON only.`;
@@ -305,7 +305,7 @@ Return JSON:
 }
 
 async function generateGuideReply({ profile, natal, transit, message, history = [] }) {
-  const prompt = `Continue as NoorAstra AI Guide for tradition "${natal.tradition}".
+  const prompt = `Continue as AllAstrologyAI Guide for tradition "${natal.tradition}".
 
 Profile: ${profile.fullName}, ${profile.placeOfBirth}
 Natal: Lagna ${natal.lagna?.sign}, Moon ${natal.nakshatra?.name}, Sun ${natal.sun?.sign}, Venus ${natal.venus?.sign}
@@ -326,28 +326,38 @@ Return JSON:
   "traditionLabel": "${natal.tradition}"
 }`;
 
-  const { json, text } = await generateText({
-    prompt,
-    systemInstruction: GUIDANCE_SYSTEM,
-    temperature: 0.7,
-  });
+  try {
+    const { json, text } = await generateText({
+      prompt,
+      systemInstruction: GUIDANCE_SYSTEM,
+      temperature: 0.7,
+    });
 
-  if (json?.reply) {
+    if (json?.reply) {
+      return {
+        reply: json.reply,
+        insightChip: json.insightChip || null,
+        traditionLabel: json.traditionLabel || natal.tradition,
+      };
+    }
+
     return {
-      reply: json.reply,
-      insightChip: json.insightChip || null,
-      traditionLabel: json.traditionLabel || natal.tradition,
+      reply:
+        text ||
+        `Given your ${natal.lagna?.sign} Lagna and ${natal.nakshatra?.name} Moon, move with steadiness this week and favor tangible craft over urgency.`,
+      insightChip: null,
+      traditionLabel: natal.tradition,
+      fallback: true,
+    };
+  } catch (err) {
+    return {
+      reply: `Given your ${natal.lagna?.sign || 'natal'} Lagna and ${natal.nakshatra?.name || 'current'} Moon, move with steadiness this week and favor tangible craft over urgency.`,
+      insightChip: null,
+      traditionLabel: natal.tradition,
+      fallback: true,
+      warning: err.message,
     };
   }
-
-  return {
-    reply:
-      text ||
-      `Given your ${natal.lagna?.sign} Lagna and ${natal.nakshatra?.name} Moon, move with steadiness this week and favor tangible craft over urgency.`,
-    insightChip: null,
-    traditionLabel: natal.tradition,
-    fallback: true,
-  };
 }
 
 module.exports = {

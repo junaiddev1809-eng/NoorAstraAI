@@ -26,7 +26,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.get('/', (req, res) => {
   res.json({
-    name: 'NoorAstra AI API',
+    name: 'AllAstrologyAI API',
     version: '1.0.0',
     endpoints: {
       health: 'GET /api/health',
@@ -57,7 +57,7 @@ app.use(notFound);
 app.use(errorHandler);
 
 app.listen(config.port, () => {
-  console.log(`NoorAstra AI API listening on http://localhost:${config.port}`);
+  console.log(`AllAstrologyAI API listening on http://localhost:${config.port}`);
   console.log(
     config.geminiApiKey
       ? `Gemini ready (${config.geminiVisionModel})`

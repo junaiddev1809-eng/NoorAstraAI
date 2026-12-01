@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../navigation/app_routes.dart';
+import '../services/session_store.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -18,7 +19,7 @@ class _PalmReadingResultsScreenState extends State<PalmReadingResultsScreen> {
   bool isLeftHand = true;
   String filter = 'all';
 
-  static const readings = [
+  static const _fallbackReadings = [
     _LineReading(
       id: 'life',
       title: 'Life Line (Jeevan Rekha)',
@@ -53,6 +54,39 @@ class _PalmReadingResultsScreenState extends State<PalmReadingResultsScreen> {
     ),
   ];
 
+  Map<String, dynamic>? get _reading {
+    final stored = session.lastPalmReading;
+    if (stored == null) return null;
+    final nested = stored['reading'];
+    if (nested is Map<String, dynamic>) return nested;
+    return stored;
+  }
+
+  List<_LineReading> get readings {
+    final lines = _reading?['lines'];
+    if (lines is! List || lines.isEmpty) return _fallbackReadings;
+    return lines.map((raw) {
+      final m = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+      final id = (m['id'] ?? 'life').toString();
+      final colorKey = (m['colorKey'] ?? '').toString();
+      return _LineReading(
+        id: id,
+        title: (m['title'] ?? id).toString(),
+        badge: (m['badge'] ?? 'Insight').toString(),
+        color: colorKey == 'copper' ? AppColors.warmCopper : AppColors.mintSage,
+        body: (m['body'] ?? '').toString(),
+      );
+    }).toList();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
+    final hand = (_reading?['hand'] ?? '').toString().toLowerCase();
+    isLeftHand = hand != 'right';
+  }
+
   static const filters = [
     ('all', 'Overview'),
     ('life', 'Life Line'),
@@ -60,12 +94,6 @@ class _PalmReadingResultsScreenState extends State<PalmReadingResultsScreen> {
     ('heart', 'Heart Line'),
     ('fate', 'Fate Line'),
   ];
-
-  @override
-  void initState() {
-    super.initState();
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
-  }
 
   @override
   void dispose() {
@@ -212,7 +240,9 @@ class _PalmReadingResultsScreenState extends State<PalmReadingResultsScreen> {
                                     ),
                                   ),
                                   child: Text(
-                                    'Synced with Vedic Hast Rekha',
+                                    (_reading?['traditionSyncLabel'] ??
+                                            'Synced with Vedic Hast Rekha')
+                                        .toString(),
                                     style: AppTypography.labelSm.copyWith(
                                       color: AppColors.mintSage,
                                     ),
@@ -220,14 +250,18 @@ class _PalmReadingResultsScreenState extends State<PalmReadingResultsScreen> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'Balanced Earth & Air',
+                                  (_reading?['summaryTitle'] ??
+                                          'Balanced Earth & Air')
+                                      .toString(),
                                   style: AppTypography.titleLg.copyWith(
                                     color: AppColors.cameraText,
                                   ),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Deep, unbroken primary lines show steady resilience paired with expressive intuition.',
+                                  (_reading?['summaryBody'] ??
+                                          'Deep, unbroken primary lines show steady resilience paired with expressive intuition.')
+                                      .toString(),
                                   style: AppTypography.bodyMd.copyWith(
                                     color: AppColors.cameraMuted,
                                   ),

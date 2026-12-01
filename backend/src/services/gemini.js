@@ -31,24 +31,54 @@ function extractJson(text) {
   }
 }
 
+function modelCandidates(preferred) {
+  const list = [preferred, ...(config.geminiFallbackModels || [])].filter(Boolean);
+  return [...new Set(list)];
+}
+
+function isRetryableModelError(err) {
+  const status = err?.status || err?.error?.code;
+  const msg = String(err?.message || err || '');
+  return (
+    status === 404 ||
+    status === 503 ||
+    /no longer available|NOT_FOUND|high demand|UNAVAILABLE|not found for API/i.test(msg)
+  );
+}
+
+async function generateWithModelFallback(preferred, buildRequest) {
+  const ai = getClient();
+  const models = modelCandidates(preferred);
+  let lastError;
+  for (const model of models) {
+    try {
+      const response = await ai.models.generateContent(buildRequest(model));
+      const text = response.text || '';
+      return { text, json: extractJson(text), model };
+    } catch (err) {
+      lastError = err;
+      if (!isRetryableModelError(err)) throw err;
+      console.warn(`[gemini] model ${model} failed, trying next:`, err.message || err);
+    }
+  }
+  throw lastError || new Error('All Gemini models failed');
+}
+
 async function generateText({
   prompt,
   systemInstruction,
   model = config.geminiModel,
   temperature = 0.7,
 }) {
-  const ai = getClient();
-  const response = await ai.models.generateContent({
-    model,
+  return generateWithModelFallback(model, (m) => ({
+    model: m,
     contents: prompt,
     config: {
       systemInstruction,
       temperature,
       responseMimeType: 'application/json',
     },
-  });
-  const text = response.text || '';
-  return { text, json: extractJson(text) };
+  }));
 }
 
 async function generateVision({
@@ -59,9 +89,8 @@ async function generateVision({
   model = config.geminiVisionModel,
   temperature = 0.4,
 }) {
-  const ai = getClient();
-  const response = await ai.models.generateContent({
-    model,
+  return generateWithModelFallback(model, (m) => ({
+    model: m,
     contents: [
       {
         role: 'user',
@@ -81,9 +110,7 @@ async function generateVision({
       temperature,
       responseMimeType: 'application/json',
     },
-  });
-  const text = response.text || '';
-  return { text, json: extractJson(text) };
+  }));
 }
 
 module.exports = {

@@ -42,7 +42,7 @@ async function resolvePlace(placeOfBirth, latitude, longitude) {
       `https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=1`,
       {
         headers: {
-          'User-Agent': 'NoorAstraAI/1.0 (astrology companion)',
+          'User-Agent': 'AllAstrologyAI/1.0 (astrology companion)',
         },
       }
     );

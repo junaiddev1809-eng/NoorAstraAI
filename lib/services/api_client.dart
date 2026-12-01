@@ -8,18 +8,25 @@ import 'auth_service.dart';
 String resolveApiBaseUrl() {
   const fromEnv = String.fromEnvironment('API_BASE');
   if (fromEnv.isNotEmpty) return fromEnv;
-  if (kIsWeb) return 'http://localhost:3000';
+  // Live AWS EC2 (Nginx → Node on :3000)
+  const production = 'http://47.128.253.83';
+  if (kIsWeb) return production;
   if (defaultTargetPlatform == TargetPlatform.android) {
-    return 'http://10.0.2.2:3000'; // Android emulator → host
+    // Pass --dart-define=API_BASE=http://10.0.2.2:3000 for local emulator backend
+    return production;
   }
-  return 'http://localhost:3000';
+  return production;
 }
 
 class ApiClient {
-  ApiClient({String? baseUrl}) : baseUrl = baseUrl ?? resolveApiBaseUrl();
+  ApiClient({
+    String? baseUrl,
+    this.timeout = const Duration(seconds: 90),
+  }) : baseUrl = baseUrl ?? resolveApiBaseUrl();
 
   /// Android emulator → host machine. Chrome/desktop → localhost.
   final String baseUrl;
+  final Duration timeout;
 
   Uri _uri(String path, [Map<String, String>? query]) =>
       Uri.parse('$baseUrl$path').replace(queryParameters: query);
@@ -27,7 +34,7 @@ class ApiClient {
   Future<Map<String, String>> _headers({bool json = false}) async {
     final headers = <String, String>{};
     if (json) headers['Content-Type'] = 'application/json';
-    final token = await AuthService.instance.getIdToken();
+    final token = await AuthService.instance.getIdToken(forceRefresh: false);
     if (token != null && token.isNotEmpty) {
       headers['Authorization'] = 'Bearer $token';
     }
@@ -35,23 +42,39 @@ class ApiClient {
   }
 
   Future<Map<String, dynamic>> get(String path, {Map<String, String>? query}) async {
-    final res = await http.get(
-      _uri(path, query),
-      headers: await _headers(),
-    );
-    return _decode(res);
+    try {
+      final res = await http
+          .get(
+            _uri(path, query),
+            headers: await _headers(),
+          )
+          .timeout(timeout);
+      return _decode(res);
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw ApiException(0, 'Network error: $e');
+    }
   }
 
   Future<Map<String, dynamic>> postJson(
     String path,
     Map<String, dynamic> body,
   ) async {
-    final res = await http.post(
-      _uri(path),
-      headers: await _headers(json: true),
-      body: jsonEncode(body),
-    );
-    return _decode(res);
+    try {
+      final res = await http
+          .post(
+            _uri(path),
+            headers: await _headers(json: true),
+            body: jsonEncode(body),
+          )
+          .timeout(timeout);
+      return _decode(res);
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw ApiException(0, 'Network error: $e');
+    }
   }
 
   Future<Map<String, dynamic>> postMultipart({
@@ -60,15 +83,21 @@ class ApiClient {
     required String filename,
     Map<String, String> fields = const {},
   }) async {
-    final req = http.MultipartRequest('POST', _uri(path));
-    req.headers.addAll(await _headers());
-    req.fields.addAll(fields);
-    req.files.add(
-      http.MultipartFile.fromBytes('image', bytes, filename: filename),
-    );
-    final streamed = await req.send();
-    final res = await http.Response.fromStream(streamed);
-    return _decode(res);
+    try {
+      final req = http.MultipartRequest('POST', _uri(path));
+      req.headers.addAll(await _headers());
+      req.fields.addAll(fields);
+      req.files.add(
+        http.MultipartFile.fromBytes('image', bytes, filename: filename),
+      );
+      final streamed = await req.send().timeout(timeout);
+      final res = await http.Response.fromStream(streamed).timeout(timeout);
+      return _decode(res);
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw ApiException(0, 'Network error: $e');
+    }
   }
 
   Map<String, dynamic> _decode(http.Response res) {

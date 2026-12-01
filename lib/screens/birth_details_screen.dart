@@ -191,9 +191,18 @@ class _BirthDetailsScreenState extends State<BirthDetailsScreen> {
                             placeOfBirth: placeController.text.trim(),
                             tradition: session.tradition,
                           );
-                          session.profileId = result['id'] as String?;
-                          session.fullName = nameController.text.trim();
-                          session.profilePayload = result;
+                          await session.completeOnboarding(
+                            name: nameController.text.trim(),
+                            dateOfBirth: dateController.text.trim(),
+                            placeOfBirth: placeController.text.trim(),
+                            birthTime: timeController.text.trim(),
+                            unknownBirthTime: unknownTime,
+                            newProfileId: result['id'] as String?,
+                          );
+                          final nested = result['profile'];
+                          if (nested is Map<String, dynamic>) {
+                            session.profilePayload = nested;
+                          }
                           if (!mounted) return;
                           Navigator.of(context).pushNamedAndRemoveUntil(
                             AppRoutes.home,
@@ -201,6 +210,13 @@ class _BirthDetailsScreenState extends State<BirthDetailsScreen> {
                           );
                         } catch (e) {
                           // Still continue offline if API is down
+                          await session.completeOnboarding(
+                            name: nameController.text.trim(),
+                            dateOfBirth: dateController.text.trim(),
+                            placeOfBirth: placeController.text.trim(),
+                            birthTime: timeController.text.trim(),
+                            unknownBirthTime: unknownTime,
+                          );
                           if (!mounted) return;
                           setState(() {
                             generateError =

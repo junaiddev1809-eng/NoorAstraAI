@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../services/api_client.dart';
+import '../services/astraveda_api.dart';
+import '../services/session_store.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -17,7 +20,7 @@ class AiGuideChatScreen extends StatefulWidget {
 }
 
 class _ChatMessage {
-  _ChatMessage({
+  const _ChatMessage({
     required this.text,
     required this.isUser,
     required this.time,
@@ -35,27 +38,16 @@ class _ChatMessage {
 class _AiGuideChatScreenState extends State<AiGuideChatScreen> {
   final inputController = TextEditingController();
   final scrollController = ScrollController();
+  final api = AstraVedaApi();
+  bool sending = false;
 
   final messages = <_ChatMessage>[
-    _ChatMessage(
+    const _ChatMessage(
       text:
-          'Good morning, Alex. With your Taurus Lagna and Rohini Moon currently illuminated by a waxing transit, your focus is naturally drawn toward grounded, creative work. What would you like to explore today?',
+          'Welcome. Ask about career, relationships, timing, or your current cosmic cycle — I will answer with your active tradition in mind.',
       isUser: false,
-      time: '09:14 AM',
+      time: 'Now',
       showGuideLabel: true,
-    ),
-    _ChatMessage(
-      text:
-          'How should I approach a big creative pitch I have scheduled for this week?',
-      isUser: true,
-      time: '09:15 AM',
-    ),
-    _ChatMessage(
-      text:
-          'Your Venus Mahadasha favors calm storytelling over urgency. Lead with tangible examples of your craft on Tuesday morning when Mercury forms a supportive angle to your natal tenth house.',
-      isUser: false,
-      time: '09:15 AM',
-      insightChip: 'Best window: Tue 10:00 AM – 12:30 PM',
     ),
   ];
 
@@ -72,13 +64,7 @@ class _AiGuideChatScreenState extends State<AiGuideChatScreen> {
     super.dispose();
   }
 
-  void _send([String? override]) {
-    final text = (override ?? inputController.text).trim();
-    if (text.isEmpty) return;
-    setState(() {
-      messages.add(_ChatMessage(text: text, isUser: true, time: 'Just now'));
-      inputController.clear();
-    });
+  void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (scrollController.hasClients) {
         scrollController.animateTo(
@@ -88,6 +74,88 @@ class _AiGuideChatScreenState extends State<AiGuideChatScreen> {
         );
       }
     });
+  }
+
+  Future<void> _send([String? override]) async {
+    final text = (override ?? inputController.text).trim();
+    if (text.isEmpty || sending) return;
+    setState(() {
+      sending = true;
+      messages.add(_ChatMessage(text: text, isUser: true, time: 'Just now'));
+      inputController.clear();
+    });
+    _scrollToEnd();
+
+    try {
+      final history = messages
+          .map(
+            (m) => <String, String>{
+              'role': m.isUser ? 'user' : 'assistant',
+              'content': m.text,
+            },
+          )
+          .toList();
+      final prior = history.length > 1
+          ? history.sublist(0, history.length - 1)
+          : <Map<String, String>>[];
+
+      final result = await api.chatGuide(
+        message: text,
+        profileId: session.profileId,
+        history: prior,
+        profile: session.profilePayload,
+      );
+
+      final reply = (result['reply'] ??
+              result['message'] ??
+              'I could not form a reply right now.')
+          .toString();
+      final chip = result['insightChip']?.toString();
+      if (!mounted) return;
+      setState(() {
+        messages.add(
+          _ChatMessage(
+            text: reply,
+            isUser: false,
+            time: 'Just now',
+            showGuideLabel: true,
+            insightChip: (chip != null && chip.isNotEmpty && chip != 'null')
+                ? chip
+                : null,
+          ),
+        );
+      });
+      _scrollToEnd();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        messages.add(
+          _ChatMessage(
+            text: e.statusCode == 401
+                ? 'Please sign in again to use the AI Guide.'
+                : 'Guide unavailable: ${e.message}',
+            isUser: false,
+            time: 'Just now',
+            showGuideLabel: true,
+          ),
+        );
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        messages.add(
+          const _ChatMessage(
+            text:
+                'Could not reach AI Guide. Check your connection and try again.',
+            isUser: false,
+            time: 'Just now',
+            showGuideLabel: true,
+          ),
+        );
+      });
+    } finally {
+      if (mounted) setState(() => sending = false);
+    }
   }
 
   @override
@@ -134,8 +202,22 @@ class _AiGuideChatScreenState extends State<AiGuideChatScreen> {
                   horizontal: AppSpacing.pageMargin,
                   vertical: 8,
                 ),
-                itemCount: messages.length,
+                itemCount: messages.length + (sending ? 1 : 0),
                 itemBuilder: (context, index) {
+                  if (sending && index == messages.length) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Guide is thinking…',
+                          style: AppTypography.labelMd.copyWith(
+                            color: AppColors.onSurfaceMuted,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
                   final m = messages[index];
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 16),
@@ -173,7 +255,7 @@ class _AiGuideChatScreenState extends State<AiGuideChatScreen> {
                                 children: [
                                   if (m.showGuideLabel) ...[
                                     Text(
-                                      'NoorAstra AI Guide • Hindu / Vedic',
+                                      'AllAstrologyAI Guide • ${session.tradition}',
                                       style: AppTypography.labelSm.copyWith(
                                         color: AppColors.primary,
                                       ),
@@ -253,16 +335,14 @@ class _AiGuideChatScreenState extends State<AiGuideChatScreen> {
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: quickPrompts.length,
-                      separatorBuilder: (context, index) => const SizedBox(width: 8),
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(width: 8),
                       itemBuilder: (context, index) {
                         final prompt = quickPrompts[index];
                         return GestureDetector(
-                          onTap: () {
-                            inputController.text = prompt;
-                            inputController.selection = TextSelection.collapsed(
-                              offset: prompt.length,
-                            );
-                          },
+                          onTap: sending
+                              ? null
+                              : () => _send(prompt),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
@@ -281,7 +361,12 @@ class _AiGuideChatScreenState extends State<AiGuideChatScreen> {
                   ),
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.only(left: 16, right: 6, top: 6, bottom: 6),
+                    padding: const EdgeInsets.only(
+                      left: 16,
+                      right: 6,
+                      top: 6,
+                      bottom: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceCard,
                       borderRadius: BorderRadius.circular(999),
@@ -292,6 +377,7 @@ class _AiGuideChatScreenState extends State<AiGuideChatScreen> {
                         Expanded(
                           child: TextField(
                             controller: inputController,
+                            enabled: !sending,
                             style: AppTypography.bodyMd,
                             decoration: InputDecoration(
                               hintText: 'Ask your tradition guide...',
@@ -313,15 +399,23 @@ class _AiGuideChatScreenState extends State<AiGuideChatScreen> {
                           shape: const CircleBorder(),
                           child: InkWell(
                             customBorder: const CircleBorder(),
-                            onTap: _send,
-                            child: const SizedBox(
+                            onTap: sending ? null : () => _send(),
+                            child: SizedBox(
                               width: 40,
                               height: 40,
-                              child: Icon(
-                                Icons.arrow_upward,
-                                color: AppColors.onPrimary,
-                                size: 20,
-                              ),
+                              child: sending
+                                  ? const Padding(
+                                      padding: EdgeInsets.all(10),
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.onPrimary,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.arrow_upward,
+                                      color: AppColors.onPrimary,
+                                      size: 20,
+                                    ),
                             ),
                           ),
                         ),

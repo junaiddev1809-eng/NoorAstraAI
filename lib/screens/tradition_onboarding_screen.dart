@@ -57,11 +57,11 @@ class _TraditionOnboardingScreenState extends State<TraditionOnboardingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              const Row(
                 children: [
-                  const AstraBrandMark(logoSize: 40),
-                  const _StepIndicator(activeStep: 0),
+                  Expanded(child: AstraBrandMark(logoSize: 40, compact: true)),
+                  SizedBox(width: 8),
+                  _StepIndicator(activeStep: 0),
                 ],
               ),
               const SizedBox(height: 32),
@@ -97,14 +97,15 @@ class _TraditionOnboardingScreenState extends State<TraditionOnboardingScreen> {
               ),
               PrimaryButton(
                 label: 'Continue',
-                onPressed: () {
-                  session.tradition = traditions[selectedIndex].title;
+                onPressed: () async {
+                  await session.setTradition(traditions[selectedIndex].title);
+                  if (!context.mounted) return;
                   Navigator.of(context).pushNamed(AppRoutes.birthDetails);
                 },
               ),
               const SizedBox(height: 12),
               Text(
-                'You can switch traditions anytime from your home screen',
+                'Asked once — change anytime from the home screen chip',
                 textAlign: TextAlign.center,
                 style: AppTypography.labelMd.copyWith(
                   color: AppColors.onSurfaceMuted,
@@ -126,6 +127,7 @@ class _StepIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         _Dot(active: activeStep == 0, wide: true),
         const SizedBox(width: 6),

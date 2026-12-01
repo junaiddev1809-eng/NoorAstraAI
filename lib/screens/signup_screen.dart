@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../navigation/app_routes.dart';
 import '../services/auth_service.dart';
+import '../services/session_store.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -45,8 +46,10 @@ class _SignupScreenState extends State<SignupScreen> {
         displayName: nameController.text,
       );
       if (!mounted) return;
+      await session.load();
+      if (!mounted) return;
       Navigator.of(context).pushNamedAndRemoveUntil(
-        AppRoutes.onboarding,
+        session.onboardingComplete ? AppRoutes.home : AppRoutes.onboarding,
         (route) => false,
       );
     } catch (e) {
@@ -65,8 +68,10 @@ class _SignupScreenState extends State<SignupScreen> {
     try {
       await auth.signInWithGoogle();
       if (!mounted) return;
+      await session.load();
+      if (!mounted) return;
       Navigator.of(context).pushNamedAndRemoveUntil(
-        AppRoutes.onboarding,
+        session.onboardingComplete ? AppRoutes.home : AppRoutes.onboarding,
         (route) => false,
       );
     } catch (e) {

@@ -3,13 +3,15 @@ import 'package:flutter/material.dart';
 
 import '../firebase_options.dart';
 import '../services/auth_service.dart';
+import '../services/session_store.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../widgets/astra_brand_mark.dart';
 import 'login_screen.dart';
+import 'main_shell.dart';
 import 'tradition_onboarding_screen.dart';
 
-/// Routes users to Login or the main app based on Firebase auth state.
+/// Routes users to Login, onboarding (once), or home based on auth + saved prefs.
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key, this.firebaseInitError});
 
@@ -54,8 +56,43 @@ class AuthGate extends StatelessWidget {
 
     return StreamBuilder<User?>(
       stream: AuthService.instance.authStateChanges,
+      initialData: AuthService.instance.currentUser,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        final user = snapshot.data ?? AuthService.instance.currentUser;
+        if (user != null) {
+          return const _PostAuthRouter();
+        }
+        return const LoginScreen();
+      },
+    );
+  }
+}
+
+class _PostAuthRouter extends StatefulWidget {
+  const _PostAuthRouter();
+
+  @override
+  State<_PostAuthRouter> createState() => _PostAuthRouterState();
+}
+
+class _PostAuthRouterState extends State<_PostAuthRouter> {
+  late final Future<void> _ready;
+
+  @override
+  void initState() {
+    super.initState();
+    _ready = session.load().timeout(
+      const Duration(seconds: 3),
+      onTimeout: () {},
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<void>(
+      future: _ready,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
           return const Scaffold(
             backgroundColor: AppColors.surface,
             body: Center(
@@ -63,10 +100,10 @@ class AuthGate extends StatelessWidget {
             ),
           );
         }
-        if (snapshot.hasData) {
-          return const TraditionOnboardingScreen();
+        if (session.onboardingComplete) {
+          return const MainShell();
         }
-        return const LoginScreen();
+        return const TraditionOnboardingScreen();
       },
     );
   }

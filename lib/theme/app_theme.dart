@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 import 'app_spacing.dart';
@@ -23,9 +22,10 @@ abstract final class AppTheme {
     );
 
     return base.copyWith(
-      textTheme: GoogleFonts.ralewayTextTheme(base.textTheme).apply(
+      textTheme: base.textTheme.apply(
         bodyColor: AppColors.onSurface,
         displayColor: AppColors.onSurface,
+        fontFamily: 'sans-serif',
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.surface,

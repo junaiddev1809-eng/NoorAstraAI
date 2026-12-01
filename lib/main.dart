@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'firebase_options.dart';
 import 'navigation/app_routes.dart';
@@ -14,11 +15,15 @@ import 'screens/palm_analyzing_screen.dart';
 import 'screens/palm_reading_results_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/tradition_onboarding_screen.dart';
+import 'services/session_store.dart';
 import 'theme/app_theme.dart';
 import 'widgets/bottom_nav_dock.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Avoid white-screen hang when emulator/font CDN is slow/offline.
+  GoogleFonts.config.allowRuntimeFetching = false;
+
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
   ]);
@@ -29,13 +34,19 @@ Future<void> main() async {
       if (Firebase.apps.isEmpty) {
         await Firebase.initializeApp(
           options: DefaultFirebaseOptions.currentPlatform,
-        );
+        ).timeout(const Duration(seconds: 12));
       }
       debugPrint('Firebase ready: ${DefaultFirebaseOptions.currentPlatform.projectId}');
     } catch (e, st) {
       firebaseError = e.toString();
       debugPrint('Firebase.initializeApp failed: $e\n$st');
     }
+  }
+
+  try {
+    await session.load().timeout(const Duration(seconds: 3));
+  } catch (_) {
+    // Continue with in-memory defaults
   }
 
   runApp(AstraVedaApp(firebaseInitError: firebaseError));
@@ -49,7 +60,7 @@ class AstraVedaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'NoorAstra AI',
+      title: 'AllAstrologyAI',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       initialRoute: AppRoutes.auth,
@@ -91,7 +102,10 @@ class AstraVedaApp extends StatelessWidget {
           case AppRoutes.handScan:
             return _fade(const HandScanScreen(), settings);
           case AppRoutes.palmAnalyzing:
-            return _fade(const PalmAnalyzingScreen(), settings);
+            final palmArgs = settings.arguments is PalmScanArgs
+                ? settings.arguments as PalmScanArgs
+                : null;
+            return _fade(PalmAnalyzingScreen(args: palmArgs), settings);
           case AppRoutes.palmResults:
             return _fade(const PalmReadingResultsScreen(), settings);
           default:

@@ -2,11 +2,24 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../navigation/app_routes.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+
+class PalmScanArgs {
+  const PalmScanArgs({
+    required this.imageBytes,
+    required this.hand,
+    this.filename = 'palm.jpg',
+  });
+
+  final Uint8List imageBytes;
+  final String hand;
+  final String filename;
+}
 
 class HandScanScreen extends StatefulWidget {
   const HandScanScreen({super.key});
@@ -20,7 +33,9 @@ class _HandScanScreenState extends State<HandScanScreen>
   bool flashOn = false;
   bool leftHand = true;
   bool tipsOpen = false;
+  bool capturing = false;
   int stepIdx = 2;
+  final _picker = ImagePicker();
 
   late final AnimationController scanController;
 
@@ -60,6 +75,95 @@ class _HandScanScreenState extends State<HandScanScreen>
   }
 
   _ScanStep get currentStep => steps[stepIdx];
+
+  Future<void> _capture(ImageSource source) async {
+    if (capturing) return;
+    setState(() => capturing = true);
+    try {
+      final file = await _picker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1600,
+      );
+      if (file == null || !mounted) return;
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      await Navigator.of(context).pushNamed(
+        AppRoutes.palmAnalyzing,
+        arguments: PalmScanArgs(
+          imageBytes: bytes,
+          hand: leftHand ? 'left' : 'right',
+          filename: file.name.isNotEmpty ? file.name : 'palm.jpg',
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not open camera/gallery: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => capturing = false);
+    }
+  }
+
+  Future<void> _showCaptureSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.cameraSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Scan your palm',
+                  style: AppTypography.titleMd.copyWith(
+                    color: AppColors.cameraText,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Take a clear photo of your open ${leftHand ? 'left' : 'right'} palm.',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMd.copyWith(
+                    color: AppColors.cameraMuted,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                ListTile(
+                  leading: const Icon(Icons.photo_camera, color: AppColors.cameraText),
+                  title: Text(
+                    'Use camera',
+                    style: AppTypography.bodyMd.copyWith(color: AppColors.cameraText),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _capture(ImageSource.camera);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.photo_library, color: AppColors.cameraText),
+                  title: Text(
+                    'Choose from gallery',
+                    style: AppTypography.bodyMd.copyWith(color: AppColors.cameraText),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _capture(ImageSource.gallery);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -322,13 +426,7 @@ class _HandScanScreenState extends State<HandScanScreen>
                             ),
                           ),
                           GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                // capture state then go analyze
-                              });
-                              Navigator.of(context)
-                                  .pushNamed(AppRoutes.palmAnalyzing);
-                            },
+                            onTap: capturing ? null : _showCaptureSheet,
                             child: Container(
                               width: 80,
                               height: 80,
@@ -345,8 +443,8 @@ class _HandScanScreenState extends State<HandScanScreen>
                                   color: AppColors.cameraText,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
-                                  Icons.back_hand,
+                                child: Icon(
+                                  capturing ? Icons.hourglass_top : Icons.back_hand,
                                   color: AppColors.cameraBg,
                                   size: 28,
                                 ),

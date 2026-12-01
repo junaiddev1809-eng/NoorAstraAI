@@ -30,10 +30,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   static const traditions = [
     'Hindu / Vedic',
     'Western Astrology',
-    'Islamic / Lunar',
+    'Islamic / Lunar & Abjad',
     'Chinese / BaZi',
   ];
-  int traditionIndex = 0;
 
   String _displayName() {
     final fromAuth = AuthService.instance.currentUser?.displayName;
@@ -44,6 +43,50 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       return session.fullName.trim().split(' ').first;
     }
     return 'Seeker';
+  }
+
+  String get _traditionLabel {
+    final t = session.tradition;
+    if (traditions.contains(t)) return t;
+    if (t.startsWith('Islamic')) return traditions[2];
+    return traditions[0];
+  }
+
+  Future<void> _pickTradition() async {
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.surfaceCard,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                child: Text('Your tradition', style: AppTypography.titleMd),
+              ),
+              ...traditions.map((t) {
+                final active = t == _traditionLabel;
+                return ListTile(
+                  title: Text(t, style: AppTypography.bodyMd),
+                  trailing: active
+                      ? const Icon(Icons.check_circle, color: AppColors.primary)
+                      : null,
+                  onTap: () => Navigator.pop(ctx, t),
+                );
+              }),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+    if (selected == null || !mounted) return;
+    await session.setTradition(selected);
+    setState(() {});
   }
 
   @override
@@ -82,20 +125,16 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                   ),
                 ),
                 GlassChip(
-                  label: '${traditions[traditionIndex]} ▾',
+                  label: '$_traditionLabel ▾',
                   icon: Icons.auto_awesome,
-                  onTap: () {
-                    setState(() {
-                      traditionIndex =
-                          (traditionIndex + 1) % traditions.length;
-                    });
-                  },
+                  onTap: _pickTradition,
                 ),
                 const SizedBox(width: 8),
                 IconCircleButton(
                   icon: Icons.logout,
                   tooltip: 'Sign out',
                   onPressed: () async {
+                    session.resetMemory();
                     await AuthService.instance.signOut();
                     if (!context.mounted) return;
                     Navigator.of(context).pushNamedAndRemoveUntil(

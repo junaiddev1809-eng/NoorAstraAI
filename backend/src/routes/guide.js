@@ -42,40 +42,67 @@ router.post('/chat', async (req, res, next) => {
     let natal;
     let transit;
 
-    if (data.profileId && profiles.has(data.profileId)) {
-      const record = profiles.get(data.profileId);
-      profile = record.profile;
-      natal = record.chart;
-      transit = await createTransitSnapshot(profile);
-    } else if (data.profile) {
-      const natalBundle = await createNatalChart({
-        tradition: 'Hindu / Vedic',
-        ...data.profile,
-      });
-      profile = natalBundle.profile;
-      natal = natalBundle.chart;
-      transit = await createTransitSnapshot(profile);
-    } else {
-      // Demo seeker matching Flutter UI defaults
-      const natalBundle = await createNatalChart({
-        fullName: 'Alex Rivera',
-        dateOfBirth: 'May 14, 1994',
-        birthTime: '06:42 AM',
-        placeOfBirth: 'San Francisco, CA',
-        tradition: 'Hindu / Vedic',
-      });
-      profile = natalBundle.profile;
-      natal = natalBundle.chart;
-      transit = await createTransitSnapshot(profile);
+    try {
+      if (data.profileId && profiles.has(data.profileId)) {
+        const record = profiles.get(data.profileId);
+        profile = record.profile;
+        natal = record.chart;
+        transit = await createTransitSnapshot(profile);
+      } else if (data.profile?.fullName && data.profile?.dateOfBirth && data.profile?.placeOfBirth) {
+        const natalBundle = await createNatalChart({
+          tradition: data.profile.tradition || 'Hindu / Vedic',
+          ...data.profile,
+        });
+        profile = natalBundle.profile;
+        natal = natalBundle.chart;
+        transit = await createTransitSnapshot(profile);
+      } else {
+        const natalBundle = await createNatalChart({
+          fullName: 'Alex Rivera',
+          dateOfBirth: 'May 14, 1994',
+          birthTime: '06:42 AM',
+          placeOfBirth: 'San Francisco, CA',
+          tradition: 'Hindu / Vedic',
+        });
+        profile = natalBundle.profile;
+        natal = natalBundle.chart;
+        transit = await createTransitSnapshot(profile);
+      }
+    } catch (chartErr) {
+      console.warn('[guide] chart build failed, using minimal context:', chartErr.message);
+      profile = {
+        fullName: data.profile?.fullName || 'Seeker',
+        placeOfBirth: data.profile?.placeOfBirth || 'unknown',
+        tradition: data.profile?.tradition || 'Hindu / Vedic',
+      };
+      natal = {
+        tradition: profile.tradition,
+        lagna: { sign: 'Taurus' },
+        nakshatra: { name: 'Rohini' },
+        sun: { sign: 'Taurus' },
+        venus: { sign: 'Gemini' },
+      };
+      transit = { lunarPhase: { detail: 'Waxing', name: 'Waxing' } };
     }
 
-    const reply = await generateGuideReply({
-      profile,
-      natal,
-      transit,
-      message: data.message,
-      history: data.history || [],
-    });
+    let reply;
+    try {
+      reply = await generateGuideReply({
+        profile,
+        natal,
+        transit,
+        message: data.message,
+        history: data.history || [],
+      });
+    } catch (geminiErr) {
+      console.warn('[guide] gemini failed:', geminiErr.message);
+      reply = {
+        reply: `I hear you about "${data.message}". With your ${natal.lagna?.sign || ''} Lagna and ${natal.nakshatra?.name || 'current'} Moon, move steadily and favor clear priorities over urgency this week.`,
+        insightChip: null,
+        traditionLabel: natal.tradition || 'Hindu / Vedic',
+        fallback: true,
+      };
+    }
 
     res.json({
       ...reply,

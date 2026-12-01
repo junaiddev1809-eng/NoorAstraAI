@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../navigation/app_routes.dart';
 import '../services/auth_service.dart';
+import '../services/session_store.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -42,7 +43,12 @@ class _LoginScreenState extends State<LoginScreen> {
         password: passwordController.text,
       );
       if (!mounted) return;
-      Navigator.of(context).pushReplacementNamed(AppRoutes.onboarding);
+      await session.load();
+      if (!mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        session.onboardingComplete ? AppRoutes.home : AppRoutes.onboarding,
+        (route) => false,
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() => error = auth.mapError(e));
@@ -59,7 +65,12 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await auth.signInWithGoogle();
       if (!mounted) return;
-      Navigator.of(context).pushReplacementNamed(AppRoutes.onboarding);
+      await session.load();
+      if (!mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        session.onboardingComplete ? AppRoutes.home : AppRoutes.onboarding,
+        (route) => false,
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() => error = auth.mapError(e));
@@ -200,7 +211,7 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'New to NoorAstra AI?',
+                  'New to AllAstrologyAI?',
                   style: AppTypography.bodyMd.copyWith(
                     color: AppColors.onSurfaceMuted,
                   ),
