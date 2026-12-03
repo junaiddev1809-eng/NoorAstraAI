@@ -10,6 +10,8 @@ const profileRouter = require('./routes/profile');
 const chartRouter = require('./routes/chart');
 const guideRouter = require('./routes/guide');
 const palmRouter = require('./routes/palm');
+const matchRouter = require('./routes/match');
+const phasesRouter = require('./routes/phases');
 const { requireAuth } = require('./middleware/requireAuth');
 const { initFirebaseAdmin } = require('./services/firebaseAuth');
 
@@ -38,6 +40,8 @@ app.get('/', (req, res) => {
       aiGuide: 'POST /api/guide/chat',
       palmAnalyze: 'POST /api/palm/analyze',
       palmReading: 'GET /api/palm/:id',
+      compatibility: 'POST /api/match/compatibility',
+      dailyPhases: 'GET /api/phases/:profileId | POST /api/phases',
       authStatus: 'GET /api/auth/status',
       me: 'GET /api/auth/me',
     },
@@ -52,6 +56,8 @@ app.use('/api/profile', requireAuth, profileRouter);
 app.use('/api/chart', requireAuth, chartRouter);
 app.use('/api/guide', requireAuth, guideRouter);
 app.use('/api/palm', requireAuth, palmRouter);
+app.use('/api/match', requireAuth, matchRouter);
+app.use('/api/phases', requireAuth, phasesRouter);
 
 app.use(notFound);
 app.use(errorHandler);

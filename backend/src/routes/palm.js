@@ -20,14 +20,63 @@ const metaSchema = z.object({
   placeOfBirth: z.string().optional(),
 });
 
+/** Gemini rejects application/octet-stream — sniff real image mime. */
+function resolveImageMime(buffer, declared, filename = '') {
+  const name = String(filename || '').toLowerCase();
+  if (buffer && buffer.length >= 3) {
+    if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+      return 'image/jpeg';
+    }
+    if (
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47
+    ) {
+      return 'image/png';
+    }
+    if (buffer[0] === 0x47 && buffer[1] === 0x49 && buffer[2] === 0x46) {
+      return 'image/gif';
+    }
+    if (
+      buffer[0] === 0x52 &&
+      buffer[1] === 0x49 &&
+      buffer[2] === 0x46 &&
+      buffer[3] === 0x46
+    ) {
+      return 'image/webp';
+    }
+  }
+  if (name.endsWith('.png')) return 'image/png';
+  if (name.endsWith('.webp')) return 'image/webp';
+  if (name.endsWith('.gif')) return 'image/gif';
+  if (name.endsWith('.jpg') || name.endsWith('.jpeg')) return 'image/jpeg';
+
+  const d = String(declared || '').toLowerCase();
+  if (d.startsWith('image/')) return d;
+  return 'image/jpeg';
+}
+
 router.post('/analyze', upload.single('image'), async (req, res, next) => {
   try {
     let imageBase64;
     let mimeType = 'image/jpeg';
 
     if (req.file) {
+      if (!req.file.buffer || req.file.buffer.length < 1500) {
+        return res.status(400).json({
+          error: 'Palm photo is too small or empty. Retake a clear open-palm photo.',
+        });
+      }
       imageBase64 = req.file.buffer.toString('base64');
-      mimeType = req.file.mimetype || 'image/jpeg';
+      mimeType = resolveImageMime(
+        req.file.buffer,
+        req.file.mimetype,
+        req.file.originalname
+      );
+      console.log(
+        `[palm] received image ${req.file.buffer.length} bytes mime=${mimeType} declared=${req.file.mimetype}`
+      );
     } else if (req.body?.imageBase64) {
       // Support data URL or raw base64
       const raw = String(req.body.imageBase64);
@@ -39,6 +88,8 @@ router.post('/analyze', upload.single('image'), async (req, res, next) => {
         imageBase64 = raw;
         mimeType = req.body.mimeType || 'image/jpeg';
       }
+      const buf = Buffer.from(imageBase64, 'base64');
+      mimeType = resolveImageMime(buf, mimeType, 'palm.jpg');
     } else {
       return res.status(400).json({
         error: 'Provide palm image as multipart field "image" or JSON "imageBase64"',
